@@ -68,3 +68,6 @@ MIT. Free to use, modify and share. A credit link is appreciated.
 
 ## Studio upgrade (v3)
 Deploy the entire folder, not only the original four files. New features: illustrated SVG banner (PNG copy included), app icons, installable web app manifest, cached offline app shell, rehearsal timer, category-based impromptu prompts, speech planner, auto-scrolling teleprompter, local journal (100 sessions), CSV and text report export, transcript revision, explicit estimated timing labels, English locale selection, and persistent theme. Existing scoring is still heuristic and not official contest judging. Short speeches require at least 30 words. Offline shell does not guarantee offline speech recognition or model availability. Use HTTPS or localhost for microphone and installation. No live site has been deployed. For local testing run `python -m http.server 8000` in this folder and open http://localhost:8000.
+
+## Version 3.1 — banner fix
+The homepage banner is embedded directly in index.html. Deploy all files together, then reload the site. The service worker cache version has been updated. The PNG and SVG are also provided for reuse.
