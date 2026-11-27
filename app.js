@@ -24,10 +24,10 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){$("sup").textContent="⚠ Live recognition isn’t supported here. Use Upload or Paste instead, or try Chrome/Edge.";$("rb").disabled=true}
 $("rb").onclick=()=>{
  if(on){on=false;rec.stop();clearInterval(tick);$("rb").textContent="Record again";document.body.classList.remove("recording");return}
- final="";secs=0;$("tm").textContent="00:00";rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang="en-GB";
+ final="";secs=0;$("tm").textContent="00:00";rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=$("locale").value;
  rec.onresult=e=>{let i="";for(let k=e.resultIndex;k<e.results.length;k++){const t=e.results[k][0].transcript;if(e.results[k].isFinal)final+=t+". ";else i+=t}$("live").textContent=(final+i)||"Listening…";$("live").style.color="var(--fg)"};
  rec.onend=()=>{if(on)try{rec.start()}catch(e){}};
- rec.onerror=e=>{if(e.error=="not-allowed"){on=false;$("live").textContent="Microphone blocked. Please allow access."}};
+ rec.onerror=e=>{if(e.error=="not-allowed"||e.error=="service-not-allowed"){on=false;clearInterval(tick);document.body.classList.remove("recording");$("rb").textContent="Start recording";$("live").textContent="Microphone blocked. Please allow access."}};
  on=true;rec.start();document.body.classList.add("recording");$("rb").textContent="Stop recording";
  tick=setInterval(()=>{secs++;$("tm").textContent=fmt(secs)},1000)};
 
@@ -40,7 +40,7 @@ async function transcribe(f){
  busy("Reading audio…",45);
  const ctx=new AudioContext({sampleRate:16000});
  const ab=await ctx.decodeAudioData(await f.arrayBuffer());
- const dur=ab.duration;
+ const dur=ab.duration;await ctx.close();
  busy("Transcribing "+fmt(dur)+" of speech… this can take a few minutes",50);
  let out;const o={chunk_length_s:30,stride_length_s:5};
  try{out=await asr(ab.getChannelData(0),{...o,return_timestamps:"word"})}catch(e){out=await asr(ab.getChannelData(0),{...o,return_timestamps:true})}
@@ -53,17 +53,19 @@ $("go").onclick=async()=>{
  let text,dur,pauses=null;
  try{
  if(mode==1){
-  if(!file)return alert("Please choose a file first.");
+  if(!file)throw new Error("Please choose a file first.");
   if(/\.(txt|md|srt|vtt)$/i.test(file.name)||file.type=="text/plain"){
    text=(await file.text()).replace(/^\d+\s*$/gm,"").replace(/[\d:,.]+ --> [\d:,.]+.*$/gm,"").replace(/WEBVTT/g,"").replace(/<[^>]+>/g,"").replace(/\s+/g," ").trim();
   }else{$("go").disabled=true;const r=await transcribe(file);text=r.text;dur=r.dur;pauses=r.pauses}
  }else if(mode==2){
-  if(on)$("rb").click();if(!final||secs<20)return alert("Please record at least 20 seconds.");text=final;dur=secs;
+  if(on)$("rb").click();if(!final||secs<10)throw new Error("Please record at least 10 seconds.");text=final;dur=secs;
  }else{text=$("pt").value.trim()}
  const wc=(text.match(/[a-z'’]+/gi)||[]).length;
- if(wc<100)return alert("Need at least 100 words for a meaningful evaluation.");
- if(!dur){const m=(mode==3?$("pd").value:"").match(/^(\d+):(\d{1,2})$/);dur=m?+m[1]*60+ +m[2]:wc/140*60}
- show(analyse(text,dur,pauses,+$("target").value||7,+$("s1").value,+$("s2").value));
+ if(wc<30)throw new Error("Enter at least 30 words for a useful practice evaluation.");
+ let estimated=false;
+ if(!dur){const raw=mode==3?$("pd").value:$("actual").value;const m=raw.trim().match(/^(\d+):([0-5]?\d)$/);if(raw.trim()&&(!m||(+m[1]*60+ +m[2])<=0))throw new Error("Enter a valid positive duration in mm:ss.");estimated=!m;dur=m?+m[1]*60+ +m[2]:wc/140*60}
+ const target=+$("target").value;if(!Number.isFinite(target)||target<=0||target>20)throw new Error("Target must be between 0 and 20 minutes.");
+ const A=analyse(text,dur,pauses,target,+$("s1").value,+$("s2").value);A.estimated=estimated;A.target=target;show(A);
  }catch(e){console.error(e);alert("Sorry, this file couldn’t be processed ("+(e.message||e)+"). Try audio-only, a smaller file, or paste the transcript.")}
  $("go").disabled=false;$("busy").style.display="none";
 };
@@ -129,7 +131,7 @@ function show(A){
  last=A;const tot=r1(A.C.reduce((a,c)=>a+c[1],0)/8*10),T=A.title=$("title").value||"Your speech";A.tot=tot;
  $("res").style.display="block";
  $("rt").textContent=T+" – "+(tot>=80?"Outstanding":tot>=70?"Strong":tot>=60?"Developing well":"Foundation stage");
- $("rs").textContent=`Overall benchmark across the eight Toastmasters contest criteria · ${A.type}`;
+ $("rs").textContent=`Indicative practice benchmark across eight contest-inspired criteria · ${A.type}`;
  $("ring").style.setProperty("--p",tot);$("ov").textContent=Math.round(tot);
  const S=[[A.n,"Words"],[A.wpm,"Words / min"],[fmt(A.dur),"Duration"],[A.fill,"Filler words"],[A.hedge,"Hedges"],[A.pauses==null?"n/a":A.pauses,"Pauses"]];
  $("st").innerHTML=S.map(s=>`<div class="stat"><b>${s[0]}</b><span>${s[1]}</span></div>`).join("");
@@ -140,14 +142,14 @@ function show(A){
  $("ns").innerHTML=low.map(c=>`<li><b>Improve ${c[0]} (${c[1]}/10).</b> ${c[3]||"Polish further."}</li>`).join("");
  $("cs").innerHTML=`<p><b>Your 3-step practice plan</b> (lowest scores first):</p>`+low.map((c,i)=>`<p><b>${i+1}. ${c[0]}.</b> ${DRILL[c[0]]}</p>`).join("")+`<p><b>Before your next speech:</b> rehearse aloud once, record it, and re-evaluate here to watch your score move.</p>`;
  let h=esc(A.text);
- h=h.replace(new RegExp("\\b("+FILL.join("|")+")\\b","gi"),'<mark class="h">$1</mark>').replace(new RegExp("\\b("+HEDGE.join("|")+")\\b","gi"),m=>"<mark>"+m+"</mark>");
+ h=h.replace(new RegExp("\\b("+[...FILL,...HEDGE].join("|")+")\\b","gi"),m=>FILL.includes(m.toLowerCase())?'<mark class="h">'+m+"</mark>":"<mark>"+m+"</mark>");
  $("tx").innerHTML=h;
  let H=[];try{H=JSON.parse(localStorage.getItem("cs_h")||"[]")}catch(e){}
  const prev=H.length?H[H.length-1].s:null;
  H.push({s:Math.round(tot)});H=H.slice(-10);try{localStorage.setItem("cs_h",JSON.stringify(H))}catch(e){}
  $("dl").textContent=prev==null?"First evaluation saved. Come back after your next speech to see your growth.":(Math.round(tot)>=prev?"▲ ":"▼ ")+Math.abs(Math.round(tot)-prev)+" points vs your previous speech.";
  draw(H);
- const B=[];if(A.wpm>=125&&A.wpm<=155)B.push("🎯 Pace Pro");if(A.fr<1)B.push("🧼 Filler-Free");if(A.hook)B.push("🪝 Strong Opener");if(A.close&&A.cta)B.push("🏁 Powerful Close");if(A.ex>=4&&A.me>=3)B.push("📖 Storyteller");if(A.dev<=.1)B.push("⏱ Time Master");if(A.hr<.8)B.push("💪 Confident Voice");if(A.dur>=360)B.push("🏔 Long-Form Speaker");if(tot>=75)B.push("🏆 Contest Ready");if(H.length>=3)B.push("🔥 Consistent Practiser");
+ const B=[];if(A.wpm>=125&&A.wpm<=155)B.push("🎯 Pace Pro");if(A.fr<1)B.push("🧼 Filler-Free");if(A.hook)B.push("🪝 Strong Opener");if(A.close&&A.cta)B.push("🏁 Powerful Close");if(A.ex>=4&&A.me>=3)B.push("📖 Storyteller");if(A.dev<=.1)B.push("⏱ Time Master");if(A.hr<.8)B.push("💪 Confident Voice");if(A.dur>=360)B.push("🏔 Long-Form Speaker");if(tot>=75)B.push("🏆 High practice score");if(H.length>=3)B.push("🔥 Consistent Practiser");
  $("bd").innerHTML=B.length?B.map(b=>`<span>${b}</span>`).join(""):"<span>🌱 Keep going: your first badge is close!</span>";
  const msg=`I just scored ${Math.round(tot)}/100 on my speech with Clear Speech, a free speech evaluation tool. Try it: ${location.href}`;
  $("li").href="https://www.linkedin.com/sharing/share-offsite/?url="+encodeURIComponent(location.href);

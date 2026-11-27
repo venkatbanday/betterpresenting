@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Clear Speech – Free Speech Evaluation for 6–15 Minute Speeches</title>
+<title>Clear Speech – Speech Coaching Studio</title>
 <meta name="description" content="Upload audio, video or text, or record live. Get free scores on the eight Toastmasters contest criteria, coaching drills, badges and a shareable score card. Private: runs in your browser.">
 <meta property="og:title" content="Clear Speech – Free Speech Evaluation">
 <meta property="og:description" content="Upload a speech (audio, video or text) and get instant, private feedback on eight contest criteria.">
@@ -62,17 +62,18 @@ details{border-bottom:1px solid var(--bd);padding:12px 0}summary{font-weight:600
 footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mut);font-size:14px;margin-top:20px}
 @media print{header,#input,#faq,#how,footer,.noprint{display:none!important}body{background:#fff;color:#000}}
 </style>
+<link rel="icon" href="icon.svg"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#4338a5"><link rel="stylesheet" href="studio.css">
 </head>
 <body>
-<header><div class="w"><div class="logo">Clear<b>Speech</b></div><nav><a href="#input">Evaluate</a><a href="#how">How it works</a><a href="#faq">FAQ</a><a href="#about">About</a></nav></div></header>
+<header><div class="w"><div class="logo">Clear<b>Speech</b></div><nav><a href="#input">Evaluate</a><a href="#practice">Practice</a><a href="#journal">Journal</a><button id="theme" class="btn sec">Theme</button><a href="#faq">FAQ</a><a href="#about">About</a></nav></div></header>
 
 <main class="w">
-<div class="hero">
+<div class="hero"><img class="banner" src="banner.svg" alt="Clear Speech Studio — Find your voice. Make it count.">
 <div class="eyebrow">FREE · PRIVATE · NO SIGN-UP</div>
-<h1>Evidence-based speech feedback</h1>
+<h1>Your personal speech coaching studio</h1>
 <div class="tag">Beyond feedback. Towards impact.</div>
-<p class="mut" style="max-width:680px;margin:12px auto">Upload an audio, video or text file, record live, or paste a transcript. Get scores on the eight Toastmasters contest criteria, a coaching plan, badges and a shareable score card. Built for speeches of 6–15 minutes.</p>
-<div class="pills"><span>🎧 Audio</span><span>🎬 Video</span><span>📄 Text / SRT</span><span>🎙 Live record</span><span>🔒 Stays in your browser</span><span>💸 100% free</span></div>
+<p class="mut" style="max-width:680px;margin:12px auto">Upload an audio, video or text file, record live, or paste a transcript. Get scores on the eight Toastmasters contest criteria, a coaching plan, badges and a shareable score card. Practise short talks, interviews and longer speeches.</p>
+<div class="pills"><span>🎧 Audio</span><span>🎬 Video</span><span>📄 Text / SRT</span><span>🎙 Live record</span><span>Local file processing</span><span>💸 100% free</span></div>
 </div>
 
 <section id="input"><div class="card">
@@ -80,7 +81,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mut);font-size:
 <div class="row">
 <div><label>Speech title</label><input type="text" id="title" placeholder="e.g. Ice Breaker"></div>
 <div><label>Target length (minutes)</label><input type="number" id="target" value="7" min="1" max="20" step="0.5"><div class="chips"><button data-m="6">6</button><button data-m="7">7</button><button data-m="10">10</button><button data-m="12">12</button><button data-m="15">15</button></div></div>
-<div><label>Speech type</label><select id="type"><option>Prepared speech</option><option>Contest speech</option><option>Keynote / conference</option><option>Business presentation</option></select></div>
+<div><label>Speech type</label><select id="type"><option>Prepared speech</option><option>Contest speech</option><option>Keynote / conference</option><option>Business presentation</option><option>Interview answer</option><option>Impromptu speech</option><option>Elevator pitch</option><option>Academic presentation</option></select></div>
 </div>
 
 <div id="p1"><label>Choose a file</label>
@@ -90,7 +91,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mut);font-size:
 <div id="p2" style="display:none"><div class="rec" style="margin-top:14px"><button class="btn" id="rb">Start recording</button><span class="dot"></span><span class="timer" id="tm">00:00</span></div>
 <div id="live">Your live transcript will appear here. Works best in Chrome, Edge or Safari. Keep the tab open while speaking.</div><p class="note" id="sup"></p></div>
 
-<div id="p3" style="display:none"><label>Transcript</label><textarea id="pt" placeholder="Paste at least 100 words. YouTube auto-captions, Otter, Whisper and Word dictation all work."></textarea>
+<div id="p3" style="display:none"><label>Transcript</label><textarea id="pt" placeholder="Paste at least 30 words. YouTube auto-captions, Otter, Whisper and Word dictation all work."></textarea>
 <label>Actual speaking time (mm:ss) – optional</label><input type="text" id="pd" placeholder="e.g. 9:45" style="max-width:160px"><div style="margin-top:8px"><button class="btn sec" id="demo">Try a sample speech</button></div></div>
 
 <h3 style="margin:20px 0 0">Self-assessment <span class="note">(text can’t see you, so rate what you know)</span></h3>
@@ -98,7 +99,7 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mut);font-size:
 <div><label>Physical delivery: gestures, eye contact, stage use: <b id="v1">6</b>/10</label><input type="range" id="s1" min="1" max="10" value="6" style="width:100%"></div>
 <div><label>Manner: energy, confidence, connection: <b id="v2">6</b>/10</label><input type="range" id="s2" min="1" max="10" value="6" style="width:100%"></div>
 </div>
-<div style="margin-top:18px"><button class="btn" id="go">Evaluate my speech</button></div>
+<div class="row"><div><label for="actual">Actual time for uploaded text (mm:ss)</label><input id="actual" type="text" placeholder="e.g. 2:30"></div><div><label for="locale">Live recognition language</label><select id="locale"><option value="en-GB">English (UK)</option><option value="en-US">English (US)</option><option value="en-IN">English (India)</option><option value="en-AU">English (Australia)</option></select></div></div><p class="note">English analysis only. Without an actual duration, pace and timing are estimates. Live recognition may use your browser vendor’s service.</p><div style="margin-top:18px"><button class="btn" id="go">Evaluate my speech</button></div>
 <div id="busy"><p id="bt" style="margin-bottom:0">Working…</p><div class="prog"><i id="bp"></i></div><p class="note">First use downloads a small speech model (~40 MB) once, then it’s cached. A 15-minute speech can take a few minutes. Keep this tab open.</p></div>
 </div></section>
 
@@ -113,19 +114,19 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mut);font-size:
 <div class="card" style="margin-top:16px"><h3>📈 Your progress</h3><p id="dl" class="mut"></p><div class="hist" id="hs"></div><p class="note">Saved on this device only.</p><button class="btn sec noprint" id="clr">Clear history</button></div>
 <div class="card noprint" style="margin-top:16px"><h3>📣 Share your result</h3><p class="mut">Download a score card and post it with your next goal.</p>
 <button class="btn" id="dlc">Download score card</button> <a class="btn sec" id="li" target="_blank" rel="noopener">Share on LinkedIn</a> <a class="btn sec" id="wa" target="_blank" rel="noopener">Share on WhatsApp</a> <button class="btn sec" onclick="print()">Save as PDF</button></div>
-<div class="card profile" id="rp" style="margin-top:16px"></div>
+<div class="card" id="extraReport" style="margin-top:16px"></div><div class="card noprint" style="margin-top:16px"><button class="btn" id="exportReport">Download report (TXT)</button> <button class="btn sec" id="revise">Revise transcript</button></div><div class="card profile" id="rp" style="margin-top:16px"></div>
 </section>
 
-<section id="how"><h2>How it works</h2>
+<section id="practice"><h2>Practice studio</h2><div class="grid2"><div class="card"><h3>Impromptu topic generator</h3><select id="topicType"><option>General</option><option>Interview</option><option>Leadership</option><option>Storytelling</option></select><p id="topic" class="prompt">Choose a category and generate a topic.</p><button class="btn" id="newTopic">New topic</button> <button class="btn sec" id="useTopic">Use as title</button></div><div class="card"><h3>Rehearsal timer</h3><label for="minutes">Practice minutes</label><input type="number" id="minutes" min="0.5" max="60" step="0.5" value="2"><div id="clock" class="bigclock" aria-live="polite">02:00</div><button class="btn" id="startClock">Start / pause</button> <button class="btn sec" id="resetClock">Reset</button></div><div class="card"><h3>Teleprompter</h3><textarea id="script" placeholder="Paste your script here"></textarea><label for="speed">Scroll speed</label><input id="speed" type="range" min="10" max="100" value="35"><button class="btn" id="prompter">Start teleprompter</button><button class="btn sec" id="copyScript">Use transcript</button><div id="screen" tabindex="0" class="screen" hidden></div></div><div class="card"><h3>Speech planner</h3><label for="opening">Opening / hook</label><textarea id="opening" class="short"></textarea><label for="bodyPlan">Main points / evidence</label><textarea id="bodyPlan" class="short"></textarea><label for="closing">Closing / call to action</label><textarea id="closing" class="short"></textarea><button id="planToScript" class="btn">Build practice script</button></div></div></section><section id="journal"><h2>Progress journal</h2><div class="card"><div id="summaryStats" class="stats"></div><p class="note">Only session metrics are saved locally, not your transcripts.</p><div id="journalRows" class="tablewrap"></div><button class="btn sec" id="exportHistory">Export CSV</button> <button class="btn sec" id="wipeHistory">Delete journal</button></div></section><section id="how"><h2>How it works</h2>
 <div class="grid2">
 <div class="card"><b>1. Add your speech</b><p class="mut">Upload audio, video or text, record live, or paste a transcript.</p></div>
 <div class="card"><b>2. Instant analysis</b><p class="mut">Pace, pauses, fillers, hedging, structure, storytelling, vocabulary and timing are measured.</p></div>
-<div class="card"><b>3. Improve</b><p class="mut">Scores on eight contest criteria, prioritised steps, drills, badges and progress tracking.</p></div>
+<div class="card"><b>3. Improve</b><p class="mut">Indicative scores on eight contest-inspired criteria, prioritised steps, drills, badges and progress tracking.</p></div>
 </div>
 <p class="note">Great for Toastmasters speeches, contest preparation, keynotes, business presentations, conference talks and leadership communication.</p></section>
 
 <section id="faq"><h2>FAQ</h2>
-<details><summary>Is it really free and private?</summary><p class="mut">Yes. Files are processed in your browser and never uploaded to a server. History is stored in your browser only. Live recording uses your browser’s built-in speech recognition, which some browsers send to their vendor’s speech service.</p></details>
+<details><summary>Is it really free and private?</summary><p class="mut">Yes. Uploaded files are processed locally in your browser. History is stored in your browser only. Live recording uses your browser’s built-in speech recognition, which some browsers send to their vendor’s speech service.</p></details>
 <details><summary>Is this live coaching or an AI model?</summary><p class="mut">Audio and video are transcribed by an open-source AI speech model (Whisper) running locally. Scoring uses transparent rule-based metrics, not a human coach. Use it alongside human evaluators.</p></details>
 <details><summary>My video is very large. What should I do?</summary><p class="mut">Extract the audio (MP3/M4A) first, or paste the YouTube auto-generated transcript with your speaking time.</p></details>
 <details><summary>Why are delivery and manner self-rated?</summary><p class="mut">Gestures and eye contact can’t be heard in audio, so you rate them honestly. Manner blends your rating with confidence language.</p></details></section>
@@ -141,6 +142,6 @@ footer{border-top:1px solid var(--bd);padding:28px 0;color:var(--mut);font-size:
 </div></section>
 </main>
 <footer><div class="w">© 2026 Clear Speech by Venkateswara Rao Banday. Free to use. Scores are indicative guidance, not official Toastmasters judging.</div></footer>
-<script src="app.js"></script>
+<script src="app.js"></script><script src="studio.js"></script>
 </body>
 </html>
